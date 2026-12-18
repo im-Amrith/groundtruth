@@ -6,6 +6,7 @@ import { api, updateProject, useBusy } from "@/lib/client";
 import type { HypothesesOutT } from "@/lib/schemas";
 import type { Hypothesis, HypothesisType, Project } from "@/lib/types";
 import { Badge, Button, Card, Checkpoint, ErrorBox, Field, inputCls, SectionTitle, VERDICT } from "../ui";
+import { IcpNotice } from "../IcpNotice";
 
 const TYPES: { v: HypothesisType; label: string }[] = [
   { v: "customer", label: "Customer" },
@@ -137,7 +138,25 @@ export function Hypotheses({ p }: { p: Project }) {
                     onChange={(e) => set((x) => ({ ...x, icp: { description: "", osmTags: [], ...x.icp, location: e.target.value } }))}
                   />
                 </Field>
-                <Field label="OpenStreetMap tags" hint="comma-separated, e.g. amenity=restaurant">
+                <Field label="Who are they?" hint="Decides how you find them in step 2">
+                  <select
+                    className={inputCls}
+                    value={p.icp?.customerKind ?? "business"}
+                    onChange={(e) =>
+                      set((x) => ({
+                        ...x,
+                        icp: { description: "", location: "", osmTags: [], ...x.icp, customerKind: e.target.value as "business" | "individual" },
+                      }))
+                    }
+                  >
+                    <option value="business">Businesses (shops, restaurants, clinics, offices…)</option>
+                    <option value="individual">Individual people (consumers, travellers, employees…)</option>
+                  </select>
+                </Field>
+                <Field
+                  label={p.icp?.customerKind === "individual" ? "Businesses that can introduce you (OpenStreetMap tags)" : "OpenStreetMap tags"}
+                  hint="comma-separated, e.g. amenity=restaurant"
+                >
                   <input
                     className={inputCls + " font-mono"}
                     value={p.icp?.osmTags.join(", ") ?? ""}
@@ -150,6 +169,9 @@ export function Hypotheses({ p }: { p: Project }) {
                   />
                 </Field>
               </div>
+            </div>
+            <div className="mt-3">
+              <IcpNotice icp={p.icp} tags={p.icp?.osmTags ?? []} />
             </div>
           </Card>
         </>

@@ -23,11 +23,16 @@ Each hypothesis must be specific and testable through customer interviews about 
 (e.g. "Independent restaurant owners in Lyon spend 3+ hours/week on staff scheduling"), not opinions.
 Cover these types: customer (who has the problem), problem (pain + frequency), solution (current workaround is inadequate), willingness_to_pay (they already spend money/time on it).
 Write 4-6 hypotheses. Flag which one is riskiest (most likely to be wrong and most fatal if wrong).
-Also propose an ideal customer profile (ICP) for finding interviewees, with OpenStreetMap tags (key=value, e.g. "amenity=restaurant", "shop=bakery", "office=accountant", "craft=brewery", "amenity=dentist") and a location (city, country). If the ICP is not a local business findable on OpenStreetMap, return an empty osmTags list.
+Also propose an ideal customer profile (ICP) for finding interviewees, with OpenStreetMap tags (key=value, e.g. "amenity=restaurant", "shop=bakery", "office=accountant", "craft=brewery", "amenity=dentist") and a location (city, country).
+Decide customerKind:
+- "business" when the people to interview are owners or staff of a type of local business that appears on a map (shops, restaurants, clinics, agencies, offices).
+- "individual" when they are consumers, travellers, students, parents, patients, employees or anyone else who is not a business. Individuals are NOT on OpenStreetMap.
+For "individual": osmTags lists 0-3 types of local BUSINESSES that serve or gather these people and could introduce the founder to them (e.g. "tourism=hotel", "office=coworking", "amenity=college"). Never tag places with no one to talk to (airports, stations, parks, roads). whereToFind lists 3-4 concrete, location-specific ways to reach these people (online communities, events, places to meet them, personal network).
+For "business": whereToFind may be empty.
 
 JSON shape:
 {"hypotheses":[{"text":string,"type":"customer"|"problem"|"solution"|"willingness_to_pay"}],
- "icp":{"description":string,"osmTags":[string],"location":string},
+ "icp":{"description":string,"osmTags":[string],"location":string,"customerKind":"business"|"individual","whereToFind":[string]},
  "riskiest":string}`;
 
 export const COACH = `${SHARED}
@@ -87,9 +92,15 @@ export const OSM_PLANNER = `${SHARED}
 
 Role: Map an ideal customer profile to OpenStreetMap tags so we can list real local businesses.
 Return 1-3 tags as "key=value" using common OSM keys: amenity, shop, craft, office, tourism, leisure, healthcare, club.
-Return a location Nominatim can geocode ("Lyon, France"). If the ICP cannot be found on OSM, return an empty list and explain in note.
+Return a location Nominatim can geocode ("Lyon, France").
+Decide customerKind:
+- "business" when the people to interview are owners or staff of a type of local business that appears on a map (shops, restaurants, clinics, agencies, offices).
+- "individual" when they are consumers, travellers, students, parents, patients, employees or anyone else who is not a business. Individuals are NOT on OpenStreetMap.
+For "individual": osmTags lists 0-3 types of local BUSINESSES that serve or gather these people and could introduce the founder to them (e.g. "tourism=hotel", "office=coworking", "amenity=college"). Never tag places with no one to talk to (airports, stations, parks, roads). whereToFind lists 3-4 concrete, location-specific ways to reach these people (online communities, events, places to meet them, personal network).
+For "business": whereToFind may be empty.
+In note, say in one sentence what the tags will find (the customers themselves, or businesses that can introduce the founder to them).
 
-JSON shape: {"osmTags":[string],"location":string,"note":string}`;
+JSON shape: {"osmTags":[string],"location":string,"customerKind":"business"|"individual","whereToFind":[string],"note":string}`;
 
 export const FIT_SCORER = `${SHARED}
 

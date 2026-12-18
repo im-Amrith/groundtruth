@@ -71,6 +71,7 @@ export function demoProject(): Project {
     icp: {
       description: "Owners or managers of independent restaurants and cafés (8-25 staff, many part-time students) in Lyon",
       osmTags: ["amenity=restaurant", "amenity=cafe"],
+      customerKind: "business",
       location: "Lyon, France",
     },
     hypotheses: [
@@ -149,6 +150,7 @@ export function demoProjectIndia(): Project {
     icp: {
       description: "Owners of independent kirana / provision stores in Bengaluru who give goods on credit to regular customers",
       osmTags: ["shop=convenience", "shop=supermarket"],
+      customerKind: "business",
       location: "Bengaluru, India",
     },
     hypotheses: [

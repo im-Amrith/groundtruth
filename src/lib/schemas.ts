@@ -25,6 +25,8 @@ export const HypothesesOut = z.object({
     description: str,
     osmTags: arr(str),
     location: str,
+    customerKind: z.enum(["business", "individual"]).catch("business"),
+    whereToFind: arr(str),
   }),
   riskiest: str,
 });
@@ -68,6 +70,8 @@ export const ChallengeOut = z.object({
 export const OsmPlanOut = z.object({
   osmTags: arr(str),
   location: str,
+  customerKind: z.enum(["business", "individual"]).catch("business"),
+  whereToFind: arr(str),
   note: str,
 });
 

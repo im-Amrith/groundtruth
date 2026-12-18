@@ -18,6 +18,10 @@ export interface Icp {
   /** OpenStreetMap tags like "amenity=restaurant" used by the scout. */
   osmTags: string[];
   location: string;
+  /** "business": owners/staff of businesses on the map. "individual": consumers, travellers, employees… who are not on a map. */
+  customerKind?: "business" | "individual";
+  /** For individuals: concrete places and channels where the founder can reach them. */
+  whereToFind?: string[];
 }
 
 /** One line of a transcript. `t` is seconds from start (audio) when known. */

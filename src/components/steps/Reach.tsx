@@ -7,6 +7,7 @@ import { checkMessage } from "@/lib/gate";
 import { waNumber } from "@/lib/phone";
 import type { Channel, Draft, Fit, Project, Prospect } from "@/lib/types";
 import { Badge, Button, Card, Checkpoint, Empty, ErrorBox, Field, inputCls, SectionTitle } from "../ui";
+import { IcpNotice } from "../IcpNotice";
 
 const REJECT_REASONS = ["Not my target customer", "Too big / chain", "Not reachable", "Already talked to them", "Other"];
 
@@ -28,19 +29,34 @@ export function Reach({ p }: { p: Project }) {
   const [area, setArea] = useState<string | null>(null);
   const [filter, setFilter] = useState<"all" | "new" | "approved" | "rejected" | "sent">("all");
   const [manual, setManual] = useState(false);
+  const [planNote, setPlanNote] = useState<string | null>(null);
+  const tagList = tags.split(",").map((t) => t.trim()).filter(Boolean);
+  const individuals = p.icp?.customerKind === "individual";
   const set = (fn: (p: Project) => Project) => updateProject(p.id, fn);
   const setProspect = (id: string, patch: Partial<Prospect>) =>
     set((x) => ({ ...x, prospects: x.prospects.map((y) => (y.id === id ? { ...y, ...patch } : y)) }));
 
   const suggest = () =>
     run("plan", async () => {
-      const r = await api<{ data: { osmTags: string[]; location: string; note: string } }>(
+      const r = await api<{ data: { osmTags: string[]; location: string; note: string; customerKind: "business" | "individual"; whereToFind: string[] } }>(
         "/api/scout/plan",
         { description: p.icp?.description ?? p.idea, location: loc },
         p.id,
       );
       setTags(r.data.osmTags.join(", "));
       if (r.data.location) setLoc(r.data.location);
+      setPlanNote(r.data.note || null);
+      set((x) => ({
+        ...x,
+        icp: {
+          description: x.idea,
+          location: "",
+          ...x.icp,
+          osmTags: r.data.osmTags,
+          customerKind: r.data.customerKind,
+          whereToFind: r.data.whereToFind.length ? r.data.whereToFind : x.icp?.whereToFind,
+        },
+      }));
       if (!r.data.osmTags.length) throw new Error(`No map category fits this customer: ${r.data.note} Add people manually instead.`);
     });
 
@@ -111,7 +127,10 @@ export function Reach({ p }: { p: Project }) {
 
       <Card>
         <div className="grid gap-3 md:grid-cols-[1fr_1fr_auto] md:items-end">
-          <Field label="Business type (OpenStreetMap tags)" hint="e.g. amenity=cafe, shop=bakery">
+          <Field
+            label={individuals ? "Businesses that can introduce you (OpenStreetMap tags)" : "Business type (OpenStreetMap tags)"}
+            hint="e.g. amenity=cafe, shop=bakery"
+          >
             <input className={inputCls + " font-mono"} value={tags} onChange={(e) => setTags(e.target.value)} />
           </Field>
           <Field label="Where">
@@ -126,7 +145,11 @@ export function Reach({ p }: { p: Project }) {
             </Button>
           </div>
         </div>
+        {planNote && <p className="mt-2 text-xs text-ink/55">Agent: {planNote}</p>}
         {area && <p className="mt-2 text-xs text-ink/55">Searched around: {area}</p>}
+        <div className="mt-3">
+          <IcpNotice icp={p.icp} tags={tagList} />
+        </div>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button onClick={enrichMany} busy={busy === "enrich-all"} disabled={!counts.new}>
             <Sparkles className="size-4" /> Research fit for next 6
