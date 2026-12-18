@@ -70,16 +70,17 @@ export function Prepare({ p }: { p: Project }) {
           <h3 className="mb-2 font-semibold">Question audit</h3>
           <div className="space-y-2">
             {script.audit.map((a, i) => (
-              <div key={i} className="rounded-md bg-paper p-3 text-sm">
+              <div key={i} className="rounded-md bg-sunken p-3 text-sm">
                 <div className="flex items-start gap-2">
                   <Badge tone={a.ok ? "green" : "red"}>{a.ok ? "Good" : "Fix"}</Badge>
-                  <span className={a.ok ? "" : "line-through decoration-red-400"}>{a.original}</span>
+                  <span className={a.ok ? "" : "line-through decoration-bad"}>{a.original}</span>
                 </div>
                 {!a.ok && (
                   <>
-                    <div className="mt-1 text-ink/70">{a.problem}</div>
+                    <div className="mt-1 text-secondary">{a.problem}</div>
                     <div className="mt-1">
-                      → <b>{a.rewrite}</b>
+                      <span className="text-secondary">Better: </span>
+                      <b>{a.rewrite}</b>
                     </div>
                   </>
                 )}
@@ -108,13 +109,13 @@ export function Prepare({ p }: { p: Project }) {
             </div>
             {sections.map((s) => (
               <div key={s} className="mb-4">
-                <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-accent">{s}</div>
+                <h3 className="mb-2 text-lg">{s}</h3>
                 {script.questions.map((q, i) =>
                   q.section !== s ? null : (
                     <div key={i} className="mb-2 flex items-start gap-2">
                       <div className="flex-1">
                         <input className={inputCls} value={q.question} onChange={(e) => editQ(i, e.target.value)} />
-                        <div className="mt-0.5 text-xs text-ink/55">
+                        <div className="mt-1 text-xs text-muted">
                           <Badge>{q.tests}</Badge> {q.why}
                         </div>
                       </div>

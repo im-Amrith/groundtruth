@@ -59,7 +59,7 @@ export function Hypotheses({ p }: { p: Project }) {
           <Button variant="primary" onClick={generate} busy={busy === "gen"} disabled={!p.idea.trim()}>
             <Sparkles className="size-4" /> {p.hypotheses.length ? "Regenerate hypotheses" : "Draft hypotheses"}
           </Button>
-          {p.hypotheses.length > 0 && <span className="text-xs text-ink/55">Regenerating replaces your current list.</span>}
+          {p.hypotheses.length > 0 && <span className="text-xs text-muted">Regenerating replaces your current list.</span>}
         </div>
         <div className="mt-3">
           <ErrorBox error={error} onRetry={generate} />
@@ -73,7 +73,7 @@ export function Hypotheses({ p }: { p: Project }) {
             challenges) tests exactly this list.
           </Checkpoint>
           {riskiest && (
-            <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
+            <div className="rounded-md border border-warn/25 bg-warn-soft p-3 text-sm text-warn">
               <b>Riskiest assumption (agent&apos;s view):</b> {riskiest}
             </div>
           )}
@@ -89,7 +89,7 @@ export function Hypotheses({ p }: { p: Project }) {
                   />
                   <div className="flex items-center gap-2">
                     <select
-                      className="rounded-md border border-line bg-white px-2 py-1 text-xs"
+                      className="rounded-md border border-line bg-ground px-2 py-1 text-xs"
                       value={h.type}
                       onChange={(e) => editH(h.id, { type: e.target.value as HypothesisType })}
                     >
