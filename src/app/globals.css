@@ -12,8 +12,9 @@
     a transcript or a website, nowhere else.
 
   TOKEN PLAN
-  - Color: ground #FFFFFF, sunken #F4F5F8, ink #131A27, secondary #465166, muted #5C677B,
-    accent (ink blue) #1F45B5, highlighter #FBE58A. Semantic good/bad/warn toned dark.
+  - Color: ground #FFFFFF, sunken #F2F6F5, ink #10201E, secondary #42524F, muted #586966,
+    accent (pine) #0F6B62, highlighter (mint) #BFF0D9. Semantic good/bad/warn toned dark; "good"
+    is a leaf green so it never reads as the pine accent.
   - Type: Funnel Display 600 (headings, -0.02em only at 24px+); Host Grotesk 17px/1.5 body,
     14px dense UI, 13px minimum; JetBrains Mono only for code-like input (map tags, raw output).
   - Layout: app proportions. 56px header; 248px step sidebar listing the 5 steps with live
@@ -40,7 +41,8 @@
 
   VARIETY CHECK
   - Habit palette: pale grey-green ground + one green accent (what this app had: cream + green).
-    Chosen: real white ground, ink-blue accent, highlighter yellow reserved for evidence.
+    Chosen (founder's pick, light, no cream or orange): real white ground, pine-teal accent, mint
+    highlighter reserved for evidence.
   - Habit hero: text left, picture right. Chosen: type as the picture, excerpt below it.
   - Habit buttons: filled + outlined pair. Chosen: one filled primary; second actions are text links.
 */
@@ -51,18 +53,18 @@
   /* colour roles */
   --color-ground: #ffffff;
   --color-paper: #ffffff;
-  --color-sunken: #f4f5f8;
-  --color-ink: #131a27;
-  --color-secondary: #465166;
-  --color-muted: #5c677b;
-  --color-line: rgb(19 26 39 / 0.09);
-  --color-line-strong: rgb(19 26 39 / 0.18);
-  --color-accent: #1f45b5;
-  --color-accent-hover: #193a99;
-  --color-accent-soft: #edf1fb;
-  --color-highlight: #fbe58a;
-  --color-good: #1c6a44;
-  --color-good-soft: #e9f4ee;
+  --color-sunken: #f2f6f5;
+  --color-ink: #10201e;
+  --color-secondary: #42524f;
+  --color-muted: #586966;
+  --color-line: rgb(16 32 30 / 0.09);
+  --color-line-strong: rgb(16 32 30 / 0.18);
+  --color-accent: #0f6b62;
+  --color-accent-hover: #0b5650;
+  --color-accent-soft: #e6f2f0;
+  --color-highlight: #bff0d9;
+  --color-good: #2f6a1c;
+  --color-good-soft: #eef6e8;
   --color-bad: #a2271f;
   --color-bad-soft: #fbedeb;
   --color-warn: #7a5200;
