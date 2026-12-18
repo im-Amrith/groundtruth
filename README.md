@@ -40,7 +40,7 @@ It runs entirely on **free models** (Groq free tier: open-weight `gpt-oss` / Qwe
 ## Try it
 
 - **Demo video:** https://youtu.be/fRw2XE-YYRI
-- **Hosted demo (free, no sign-up, no key needed):** https://groundtruth-mocha-kappa.vercel.app
+- **Hosted demo (free, no sign-up, no key needed):** https://groundtruth1.vercel.app
 - **Code:** this repository. To run it yourself you only need a free Groq key (see below).
 - Click a demo: **Bengaluru: kirana credit** (includes an interview in Hindi) or **Lyon: restaurant scheduling**. Each has 4 fictional interviews, one full of leading questions and one contradicting the idea. Analyse them and check whether the agent catches the bias, then call a hypothesis "validated" and see the agent push back.
 
