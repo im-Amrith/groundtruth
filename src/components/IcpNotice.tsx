@@ -9,10 +9,10 @@ export function IcpNotice({ icp, tags }: { icp?: Icp; tags: string[] }) {
   const places = placeTags(tags);
   if (!isIndividuals(icp) && !places.length) return null;
   return (
-    <div className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+    <div className="space-y-2 rounded-lg border border-warn/25 bg-warn-soft p-3 text-sm text-warn">
       {isIndividuals(icp) && (
         <div className="flex gap-2">
-          <Users className="mt-0.5 size-4 shrink-0" />
+          <Users className="mt-1 size-4 shrink-0" />
           <div>
             <b>Your customers are individual people, not businesses.</b> The map only lists businesses, so a search can&apos;t find them directly.
             Add people you can reach with <b>Add someone manually</b>.
@@ -35,7 +35,7 @@ export function IcpNotice({ icp, tags }: { icp?: Icp; tags: string[] }) {
       )}
       {!!places.length && (
         <div className="flex gap-2">
-          <TriangleAlert className="mt-0.5 size-4 shrink-0" />
+          <TriangleAlert className="mt-1 size-4 shrink-0" />
           <div>
             <code>{places.join(", ")}</code> {places.length > 1 ? "describe places" : "describes a place"}, not a business with someone to talk to: a search
             would list the place itself. Use business types such as <code>shop=…</code>, <code>amenity=restaurant</code>, <code>office=…</code>,{" "}

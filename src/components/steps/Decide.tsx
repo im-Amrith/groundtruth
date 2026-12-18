@@ -82,7 +82,7 @@ export function Decide({ p }: { p: Project }) {
         <h3 className="mb-2 font-semibold">Evidence matrix</h3>
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-xs text-ink/55">
+            <tr className="text-left text-xs text-muted">
               <th className="py-1 pr-2">Hypothesis</th>
               {analysed.map((iv) => (
                 <th key={iv.id} className="px-1 py-1 font-medium">
@@ -95,7 +95,7 @@ export function Decide({ p }: { p: Project }) {
             {p.hypotheses.map((h) => (
               <tr key={h.id} className="border-t border-line">
                 <td className="max-w-xs py-2 pr-2">
-                  <span className="font-mono font-semibold text-accent">{h.id}</span> {h.text}
+                  <span className="font-semibold text-accent tabular-nums">{h.id}</span> {h.text}
                 </td>
                 {analysed.map((iv) => {
                   const st = iv.analysis!.hypothesisEvidence.find((x) => x.hypothesisId === h.id)?.stance ?? "no_evidence";
@@ -125,7 +125,7 @@ export function Decide({ p }: { p: Project }) {
             <Card key={h.id}>
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="flex-1 text-sm">
-                  <span className="font-mono font-semibold text-accent">{h.id}</span> {h.text}
+                  <span className="font-semibold text-accent tabular-nums">{h.id}</span> {h.text}
                   <div className="mt-1 flex gap-1 text-xs">
                     <Badge tone="green">{t.supports} support</Badge>
                     <Badge tone="red">{t.contradicts} contradict</Badge>
@@ -148,26 +148,27 @@ export function Decide({ p }: { p: Project }) {
                 onChange={(e) => editH(h.id, { founderNote: e.target.value })}
               />
               {warns.map((w, i) => (
-                <div key={i} className="mt-1 text-sm text-amber-800">
-                  ! {w}
+                <div key={i} className="mt-1 text-sm text-warn">
+                  <span className="font-medium">Check: </span>
+                  {w}
                 </div>
               ))}
 
               {c && (
-                <div className="mt-3 rounded-md border border-ink/15 bg-paper p-3 text-sm">
+                <div className="mt-4 rounded-lg border-l-2 border-bad bg-sunken p-4 text-sm">
                   <div className="flex flex-wrap items-center gap-2">
                     <Swords className="size-4" />
                     <b>Devil&apos;s advocate</b>
                     <Badge tone={STANCE[c.agentReading].tone}>reads evidence as: {STANCE[c.agentReading].label}</Badge>
                     {c.agreesWithFounder ? <Badge tone="green">agrees with you</Badge> : <Badge tone="red">disagrees with you</Badge>}
                   </div>
-                  <p className="mt-1 text-ink/70">{c.evidenceSummary}</p>
+                  <p className="mt-1 text-secondary">{c.evidenceSummary}</p>
                   <p className="mt-2 font-medium">“{c.challenge}”</p>
-                  <p className="mt-1 text-ink/70">
+                  <p className="mt-1 text-secondary">
                     <b>Would change its mind if:</b> {c.whatWouldChangeMyMind}
                   </p>
                   {c.missingEvidence && (
-                    <p className="mt-1 text-ink/70">
+                    <p className="mt-1 text-secondary">
                       <b>Missing:</b> {c.missingEvidence}
                     </p>
                   )}
@@ -197,7 +198,7 @@ export function Decide({ p }: { p: Project }) {
           <Button variant="primary" onClick={challenge} busy={busy === "challenge"} disabled={!allJudged}>
             <Swords className="size-4" /> {p.challenge ? "Challenge my verdicts again" : "Challenge my verdicts"}
           </Button>
-          {!allJudged && <span className="text-sm text-ink/55">Give a verdict on every hypothesis first, so the agent argues with your view, not its own.</span>}
+          {!allJudged && <span className="text-sm text-muted">Give a verdict on every hypothesis first, so the agent argues with your view, not its own.</span>}
         </div>
         {p.challenge && p.challenge.blindSpots.length > 0 && (
           <div className="mt-3">
@@ -216,7 +217,7 @@ export function Decide({ p }: { p: Project }) {
 
       <Card>
         <h3 className="font-semibold">Your decision</h3>
-        <p className="mb-2 text-sm text-ink/60">Persevere, pivot, narrow the segment, or run another round? Write it down. Only you decide this.</p>
+        <p className="mb-2 text-sm text-muted">Persevere, pivot, narrow the segment, or run another round? Write it down. Only you decide this.</p>
         <textarea
           className={inputCls + " min-h-20"}
           value={p.decision?.text ?? ""}
@@ -228,14 +229,14 @@ export function Decide({ p }: { p: Project }) {
           </Button>
         </div>
         {proposal && (
-          <div className="mt-3 space-y-2 rounded-md bg-paper p-3 text-sm">
+          <div className="mt-3 space-y-2 rounded-md bg-sunken p-3 text-sm">
             <div className="font-semibold">Proposed for the next round (nothing changes until you accept)</div>
             {proposal.hypotheses.map((h, i) => (
-              <div key={i}>
-                • {h.text} <Badge>{h.type}</Badge>
+              <div key={i} className="flex items-start gap-2">
+                <span className="flex-1">{h.text}</span> <Badge>{h.type}</Badge>
               </div>
             ))}
-            <div className="text-ink/70">Segment: {proposal.icp.description}</div>
+            <div className="text-secondary">Segment: {proposal.icp.description}</div>
             <div className="flex gap-2">
               <Button
                 variant="primary"

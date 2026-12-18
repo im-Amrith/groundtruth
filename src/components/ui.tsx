@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, ShieldAlert, UserRoundCheck } from "lucide-react";
+import { Loader2, ShieldAlert, TriangleAlert, UserRoundCheck } from "lucide-react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { useState } from "react";
 
@@ -8,7 +8,7 @@ export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
 }
 
-type Variant = "primary" | "secondary" | "ghost" | "danger";
+type Variant = "primary" | "secondary" | "ghost" | "danger" | "link";
 export function Button({
   variant = "secondary",
   busy,
@@ -17,45 +17,59 @@ export function Button({
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; busy?: boolean }) {
   const styles: Record<Variant, string> = {
-    primary: "bg-ink text-paper hover:bg-ink/85 border-ink",
-    secondary: "bg-white text-ink border-line hover:border-ink/40",
-    ghost: "bg-transparent border-transparent text-ink/70 hover:text-ink hover:bg-ink/5",
-    danger: "bg-white text-red-700 border-red-200 hover:border-red-400",
+    primary: "h-9 px-4 bg-accent text-white border-accent hover:bg-accent-hover hover:border-accent-hover",
+    secondary: "h-9 px-3 bg-ground text-ink border-line-strong hover:bg-sunken",
+    ghost: "h-9 px-3 bg-transparent border-transparent text-secondary hover:text-ink hover:bg-sunken",
+    danger: "h-9 px-3 bg-ground text-bad border-bad/25 hover:border-bad/50",
+    link: "h-auto px-0 border-transparent text-accent underline-offset-4 hover:underline",
   };
   return (
     <button
       {...rest}
+      aria-busy={busy || undefined}
       disabled={rest.disabled || busy}
       className={cx(
-        "inline-flex items-center justify-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50",
+        "relative inline-flex items-center justify-center gap-2 rounded-md border text-sm font-medium transition-colors active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50",
         styles[variant],
         className,
       )}
     >
-      {busy && <Loader2 className="size-3.5 animate-spin" />}
-      {children}
+      {/* Progress shows in place; the label stays in the layout so the button keeps its width. */}
+      <span className={cx("inline-flex items-center gap-2", busy && "invisible")}>{children}</span>
+      {busy && <Loader2 className="absolute size-4 animate-spin" aria-hidden />}
     </button>
   );
 }
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx("rounded-lg border border-line bg-white p-4", className)}>{children}</div>;
+  return <div className={cx("rounded-lg border border-line bg-ground p-5", className)}>{children}</div>;
 }
 
 const TONES = {
-  gray: "bg-ink/5 text-ink/70 border-ink/10",
-  green: "bg-emerald-50 text-emerald-800 border-emerald-200",
-  red: "bg-red-50 text-red-800 border-red-200",
-  amber: "bg-amber-50 text-amber-900 border-amber-200",
-  blue: "bg-sky-50 text-sky-800 border-sky-200",
-  violet: "bg-violet-50 text-violet-800 border-violet-200",
+  gray: "bg-sunken text-secondary",
+  green: "bg-good-soft text-good",
+  red: "bg-bad-soft text-bad",
+  amber: "bg-warn-soft text-warn",
+  blue: "bg-accent-soft text-accent",
+  violet: "bg-sunken text-secondary",
 };
 export type Tone = keyof typeof TONES;
 
 export function Badge({ tone = "gray", children, title }: { tone?: Tone; children: ReactNode; title?: string }) {
   return (
-    <span title={title} className={cx("inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-xs font-medium", TONES[tone])}>
+    <span title={title} className={cx("inline-flex items-center gap-1 rounded-sm px-2 text-xs font-medium whitespace-nowrap", TONES[tone])}>
       {children}
+    </span>
+  );
+}
+
+/** A quote with the product's signature: highlighter when verified word-for-word, a dashed warning underline when not. */
+export function QuoteText({ text, verified }: { text: string; verified?: boolean }) {
+  return verified ? (
+    <span className="hl">“{text}”</span>
+  ) : (
+    <span className="unverified">
+      “{text}” <TriangleAlert className="inline size-4 align-[-3px] text-warn" aria-label="not verified" />
     </span>
   );
 }
@@ -63,11 +77,11 @@ export function Badge({ tone = "gray", children, title }: { tone?: Tone; childre
 /** Marks a human checkpoint: where the founder, not the agent, decides. */
 export function Checkpoint({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="flex gap-3 rounded-lg border border-accent/30 bg-accent/5 p-3 text-sm">
-      <UserRoundCheck className="mt-0.5 size-5 shrink-0 text-accent" />
+    <div className="flex gap-3 rounded-lg bg-accent-soft p-4 text-sm">
+      <UserRoundCheck className="mt-1 size-4 shrink-0 text-accent" />
       <div>
-        <div className="font-semibold text-accent">Your call: {title}</div>
-        <div className="mt-0.5 text-ink/75">{children}</div>
+        <div className="font-semibold text-ink">Your call: {title}</div>
+        <div className="mt-1 max-w-[75ch] text-secondary">{children}</div>
       </div>
     </div>
   );
@@ -77,24 +91,24 @@ export function ErrorBox({ error, onRetry }: { error: { message: string; raw?: s
   const [show, setShow] = useState(false);
   if (!error) return null;
   return (
-    <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-900">
+    <div role="alert" className="rounded-lg bg-bad-soft p-4 text-sm text-bad">
       <div className="flex items-start gap-2">
-        <ShieldAlert className="mt-0.5 size-4 shrink-0" />
+        <ShieldAlert className="mt-1 size-4 shrink-0" />
         <div className="flex-1">
           {error.message}
-          <div className="mt-2 flex gap-2">
+          <div className="mt-2 flex gap-4">
             {onRetry && (
-              <Button variant="secondary" onClick={onRetry}>
+              <Button variant="link" onClick={onRetry}>
                 Retry
               </Button>
             )}
             {error.raw && (
-              <Button variant="ghost" onClick={() => setShow(!show)}>
+              <Button variant="link" onClick={() => setShow(!show)}>
                 {show ? "Hide" : "Show"} raw model output
               </Button>
             )}
           </div>
-          {show && <pre className="mt-2 max-h-60 overflow-auto whitespace-pre-wrap rounded bg-white p-2 text-xs">{error.raw}</pre>}
+          {show && <pre className="mt-2 max-h-60 overflow-auto whitespace-pre-wrap rounded-md bg-ground p-3 text-xs text-ink">{error.raw}</pre>}
         </div>
       </div>
     </div>
@@ -104,27 +118,26 @@ export function ErrorBox({ error, onRetry }: { error: { message: string; raw?: s
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="text-sm font-medium">{label}</span>
-      {hint && <span className="ml-2 text-xs text-ink/55">{hint}</span>}
+      <span className="text-sm font-medium text-ink">{label}</span>
+      {hint && <span className="ml-2 text-xs text-muted">{hint}</span>}
       <div className="mt-1">{children}</div>
     </label>
   );
 }
 
 export const inputCls =
-  "w-full rounded-md border border-line bg-white px-3 py-2 text-sm outline-none placeholder:text-ink/35 focus:border-ink/50";
+  "w-full rounded-md border border-line-strong bg-ground px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent";
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <div className="rounded-lg border border-dashed border-line p-6 text-center text-sm text-ink/60">{children}</div>;
+  return <div className="rounded-lg border border-dashed border-line-strong p-6 text-sm text-secondary">{children}</div>;
 }
 
-export function SectionTitle({ step, title, sub, right }: { step?: string; title: string; sub?: string; right?: ReactNode }) {
+export function SectionTitle({ title, sub, right }: { step?: string; title: string; sub?: string; right?: ReactNode }) {
   return (
-    <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        {step && <div className="text-xs font-semibold uppercase tracking-wider text-accent">{step}</div>}
-        <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
-        {sub && <p className="mt-1 max-w-2xl text-sm text-ink/65">{sub}</p>}
+        <h2 className="text-3xl">{title}</h2>
+        {sub && <p className="mt-2 max-w-[75ch] text-base text-secondary">{sub}</p>}
       </div>
       {right}
     </div>

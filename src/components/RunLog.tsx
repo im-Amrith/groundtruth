@@ -26,27 +26,24 @@ export function RunLog({ p }: { p: Project }) {
         <Empty>No calls yet.</Empty>
       ) : (
         <>
-          <div className="grid gap-3 sm:grid-cols-4">
-            <Card>
-              <div className="text-2xl font-semibold">{ok.length}</div>
-              <div className="text-xs text-ink/55">successful calls</div>
-            </Card>
-            <Card>
-              <div className="text-2xl font-semibold">{tokens.toLocaleString()}</div>
-              <div className="text-xs text-ink/55">tokens (free tier)</div>
-            </Card>
-            <Card>
-              <div className="text-2xl font-semibold">{log.length - ok.length}</div>
-              <div className="text-xs text-ink/55">failed calls</div>
-            </Card>
-            <Card>
-              <div className="text-2xl font-semibold">€0</div>
-              <div className="text-xs text-ink/55">cost</div>
-            </Card>
-          </div>
+          <dl className="flex flex-wrap gap-x-12 gap-y-4 border-y border-line py-5">
+            {(
+              [
+                ["Successful calls", ok.length.toLocaleString()],
+                ["Tokens, free tier", tokens.toLocaleString()],
+                ["Failed calls", (log.length - ok.length).toLocaleString()],
+                ["Cost", "€0"],
+              ] as const
+            ).map(([label, value]) => (
+              <div key={label}>
+                <dt className="text-sm text-muted">{label}</dt>
+                <dd className="font-display text-3xl font-semibold tabular-nums">{value}</dd>
+              </div>
+            ))}
+          </dl>
           <Card className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="text-left text-xs text-ink/55">
+              <thead className="text-left text-xs text-muted">
                 <tr>
                   <th className="py-1">Agent</th>
                   <th>Calls</th>
@@ -58,24 +55,24 @@ export function RunLog({ p }: { p: Project }) {
               <tbody>
                 {[...byAgent.entries()].map(([k, v]) => (
                   <tr key={k} className="border-t border-line">
-                    <td className="py-1.5">{k}</td>
+                    <td className="py-2">{k}</td>
                     <td>{v.calls}</td>
                     <td>{v.tokens.toLocaleString()}</td>
                     <td>{Math.round(v.tokens / v.calls).toLocaleString()}</td>
-                    <td className="font-mono text-xs">{[...v.models].join(", ")}</td>
+                    <td className="text-sm">{[...v.models].join(", ")}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </Card>
           <Card className="max-h-96 overflow-auto">
-            <table className="w-full text-xs">
+            <table className="w-full text-sm">
               <tbody>
                 {[...log].reverse().map((l, i) => (
                   <tr key={i} className="border-t border-line align-top">
-                    <td className="py-1 pr-2 text-ink/50">{new Date(l.at).toLocaleTimeString()}</td>
+                    <td className="py-1 pr-2 text-muted">{new Date(l.at).toLocaleTimeString()}</td>
                     <td className="pr-2">{l.agent}</td>
-                    <td className="pr-2 font-mono">{l.model}</td>
+                    <td className="pr-2">{l.model}</td>
                     <td className="pr-2">{l.promptTokens + l.completionTokens} tok</td>
                     <td className="pr-2">{(l.ms / 1000).toFixed(1)}s</td>
                     <td className="pr-2">{l.attempts > 1 ? <Badge tone="amber">{l.attempts} attempts</Badge> : null}</td>

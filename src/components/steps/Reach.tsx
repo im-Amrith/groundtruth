@@ -6,7 +6,7 @@ import { api, getProject, uid, updateProject, useBusy, useSettings } from "@/lib
 import { checkMessage } from "@/lib/gate";
 import { waNumber } from "@/lib/phone";
 import type { Channel, Draft, Fit, Project, Prospect } from "@/lib/types";
-import { Badge, Button, Card, Checkpoint, Empty, ErrorBox, Field, inputCls, SectionTitle } from "../ui";
+import { Badge, Button, Card, Checkpoint, Empty, ErrorBox, Field, inputCls, QuoteText, SectionTitle } from "../ui";
 import { IcpNotice } from "../IcpNotice";
 
 const REJECT_REASONS = ["Not my target customer", "Too big / chain", "Not reachable", "Already talked to them", "Other"];
@@ -145,8 +145,8 @@ export function Reach({ p }: { p: Project }) {
             </Button>
           </div>
         </div>
-        {planNote && <p className="mt-2 text-xs text-ink/55">Agent: {planNote}</p>}
-        {area && <p className="mt-2 text-xs text-ink/55">Searched around: {area}</p>}
+        {planNote && <p className="mt-2 text-xs text-muted">Agent: {planNote}</p>}
+        {area && <p className="mt-2 text-xs text-muted">Searched around: {area}</p>}
         <div className="mt-3">
           <IcpNotice icp={p.icp} tags={tagList} />
         </div>
@@ -165,7 +165,7 @@ export function Reach({ p }: { p: Project }) {
       </Card>
 
       <Checkpoint title="approve who you contact, and every word you send">
-        Each lead shows <i>why</i> the agent thinks they fit, with quotes from their own website (✓ = quote found on the page). Approve or reject with
+        Each lead shows why the agent thinks they fit, with quotes from their own website; highlighted quotes were found word-for-word on the page. Approve or reject with
         a reason. Rejections are fed back into later scoring. Messages pass a rule-based safety check and open in your own Gmail or WhatsApp; the agent cannot
         send.
       </Checkpoint>
@@ -194,7 +194,7 @@ export function Reach({ p }: { p: Project }) {
 function ManualAdd({ onAdd }: { onAdd: (p: Prospect) => void }) {
   const [f, setF] = useState({ name: "", email: "", phone: "", website: "", category: "" });
   return (
-    <div className="mt-3 grid gap-2 rounded-md border border-line bg-paper p-3 md:grid-cols-6">
+    <div className="mt-3 grid gap-2 rounded-md border border-line bg-sunken p-3 md:grid-cols-6">
       {(["name", "category", "email", "phone", "website"] as const).map((k) => (
         <input key={k} className={inputCls} placeholder={k} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
       ))}
@@ -260,15 +260,15 @@ function ProspectCard({
               <Badge tone={pr.status === "approved" ? "green" : pr.status === "sent" ? "blue" : "red"}>{pr.status}</Badge>
             )}
           </div>
-          <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink/60">
+          <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
             {pr.address && (
               <span className="inline-flex items-center gap-1">
-                <MapPin className="size-3" /> {pr.address}
+                <MapPin className="size-4" /> {pr.address}
               </span>
             )}
             {pr.website && (
               <a className="inline-flex items-center gap-1 underline" href={pr.website} target="_blank" rel="noreferrer">
-                website <ExternalLink className="size-3" />
+                website <ExternalLink className="size-4" />
               </a>
             )}
             {pr.osmUrl && (
@@ -277,16 +277,16 @@ function ProspectCard({
               </a>
             )}
             <span className="inline-flex items-center gap-1">
-              <Mail className="size-3" /> {pr.email ? `${pr.email} (from ${pr.emailSource})` : "no email found"}
+              <Mail className="size-4" /> {pr.email ? `${pr.email} (from ${pr.emailSource})` : "no email found"}
             </span>
             {(pr.whatsapp || pr.phone) && (
               <span className="inline-flex items-center gap-1">
-                {pr.whatsapp ? <MessageCircle className="size-3" /> : <Phone className="size-3" />} {pr.whatsapp ?? pr.phone}
+                {pr.whatsapp ? <MessageCircle className="size-4" /> : <Phone className="size-4" />} {pr.whatsapp ?? pr.phone}
               </span>
             )}
             {pr.instagram && (
               <a className="inline-flex items-center gap-1 underline" href={pr.instagram} target="_blank" rel="noreferrer">
-                <AtSign className="size-3" /> instagram
+                <AtSign className="size-4" /> instagram
               </a>
             )}
           </div>
@@ -317,7 +317,7 @@ function ProspectCard({
 
       {rejecting && (
         <div className="mt-3 flex flex-wrap gap-2">
-          <span className="text-sm text-ink/70">Why? (teaches the scorer)</span>
+          <span className="text-sm text-secondary">Why? (teaches the scorer)</span>
           {REJECT_REASONS.map((r) => (
             <Button
               key={r}
@@ -334,24 +334,22 @@ function ProspectCard({
       )}
 
       {pr.fit && (
-        <div className="mt-3 rounded-md bg-paper p-3 text-sm">
-          <div className="text-xs font-semibold uppercase tracking-wide text-ink/50">Why the agent thinks they fit</div>
+        <div className="mt-3 rounded-md bg-sunken p-3 text-sm">
+          <div className="font-medium text-ink">Why the agent thinks they fit</div>
           <ul className="mt-1 list-disc pl-5">
             {pr.fit.reasons.map((r, i) => (
               <li key={i}>{r}</li>
             ))}
           </ul>
           {pr.fit.evidence.map((e, i) => (
-            <div key={i} className="mt-1 flex items-start gap-2 text-ink/75">
-              <Badge tone={e.verified ? "green" : "amber"} title={e.verified ? "Found word-for-word on their site" : "Not found on the page: treat with suspicion"}>
-                {e.verified ? "✓ on page" : "⚠ unverified"}
-              </Badge>
-              <i>“{e.quote}”</i>
+            <div key={i} className="mt-2" title={e.verified ? "Found word-for-word on their site" : "Not found on the page: treat with suspicion"}>
+              <QuoteText text={e.quote} verified={e.verified} />
+              <span className="ml-2 text-xs text-muted">{e.verified ? "found on their site" : "not found on the page"}</span>
             </div>
           ))}
           {pr.fit.sourceUrl && (
-            <a href={pr.fit.sourceUrl} target="_blank" rel="noreferrer" className="mt-1 inline-block text-xs underline">
-              source page
+            <a href={pr.fit.sourceUrl} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm text-accent underline-offset-4 hover:underline">
+              Source page
             </a>
           )}
         </div>
@@ -425,10 +423,10 @@ function MessageEditor({
   const other: Channel = wa ? "email" : "whatsapp";
 
   return (
-    <div className="space-y-2 rounded-md border border-line p-3">
-      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink/50">
-        {wa ? <MessageCircle className="size-3.5" /> : <Mail className="size-3.5" />} {wa ? "WhatsApp message" : "Email"}
-        {to && <span className="font-mono normal-case text-ink/60">to {wa ? `+${to}` : to}</span>}
+    <div className="space-y-3 rounded-lg border border-line p-4">
+      <div className="flex items-center gap-2 text-sm font-medium text-ink">
+        {wa ? <MessageCircle className="size-4" /> : <Mail className="size-4" />} {wa ? "WhatsApp message" : "Email"}
+        {to && <span className="font-normal text-muted tabular-nums">to {wa ? `+${to}` : to}</span>}
       </div>
       {!to && (
         <input
@@ -440,13 +438,13 @@ function MessageEditor({
       {!wa && <input className={inputCls + " font-medium"} value={d.subject} onChange={(e) => onChange({ ...d, subject: e.target.value })} />}
       <textarea className={inputCls + (wa ? " min-h-32" : " min-h-44")} value={d.body} onChange={(e) => onChange({ ...d, body: e.target.value })} />
       <div className="space-y-1">
-        <div className="text-xs font-semibold uppercase tracking-wide text-ink/50">Pre-send check (rules, no AI)</div>
+        <div className="text-sm font-medium text-ink">Pre-send check <span className="font-normal text-muted">(rules, no AI)</span></div>
         {issues.length === 0 ? (
           <Badge tone="green">All checks passed</Badge>
         ) : (
           issues.map((i, k) => (
-            <div key={k} className={i.level === "block" ? "text-sm text-red-700" : "text-sm text-amber-800"}>
-              {i.level === "block" ? "✕ " : "! "}
+            <div key={k} className={i.level === "block" ? "text-sm text-bad" : "text-sm text-warn"}>
+              <span className="font-medium">{i.level === "block" ? "Blocked: " : "Check: "}</span>
               {i.message}
               {i.message.includes("{{founder_name}}") && " (set your name in Settings)"}
             </div>
@@ -459,12 +457,12 @@ function MessageEditor({
           target="_blank"
           rel="noreferrer"
           aria-disabled={blocked}
-          className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium ${blocked ? "pointer-events-none border-line text-ink/40" : "border-ink bg-ink text-paper"}`}
+          className={`inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium ${blocked ? "pointer-events-none border-line text-muted" : "border-accent bg-accent text-white hover:bg-accent-hover"} h-9 transition-colors`}
         >
           <primary.Icon className="size-4" /> {primary.label}
         </a>
         {secondary && (
-          <a href={blocked ? undefined : secondary} aria-disabled={blocked} className={`inline-flex items-center rounded-md border px-3 py-1.5 text-sm ${blocked ? "pointer-events-none border-line text-ink/40" : "border-line bg-white"}`}>
+          <a href={blocked ? undefined : secondary} aria-disabled={blocked} className={`inline-flex h-9 items-center px-2 text-sm ${blocked ? "pointer-events-none text-muted" : "text-accent underline-offset-4 hover:underline"}`}>
             Other mail app
           </a>
         )}
